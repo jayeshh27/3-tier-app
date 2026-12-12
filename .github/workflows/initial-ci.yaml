@@ -1,0 +1,25 @@
+name: Initial CI
+on:
+  workflow_dispatch:
+  push:
+    paths:
+    - 'cwvj-3tier-mega-project/frontend/**'
+    - 'cwvj-3tier-mega-project/backend/**'
+    - '.github/workflows/**'
+    - 'kubernetes/**'
+    branches:
+        - feature/**
+        - bugfix/**
+        - hotfix/**
+
+concurrency:
+  group: project-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  initial-ci:
+    name: Initial CI
+    runs-on: ubuntu-26.04
+    steps:
+        - name: Checkout code
+          uses: actions/checkout@v3
