@@ -23,3 +23,5 @@ jobs:
     steps:
         - name: Checkout code
           uses: actions/checkout@v3
+        - name: Hello message
+          run: echo "Hello from Initial CI"
