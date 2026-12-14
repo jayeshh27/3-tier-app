@@ -53,4 +53,14 @@ jobs:
             cache-dependency-path: cwvj-3tier-mega-project/backend/pom.xml
         - name: Verify Java Version
           run: java --version
+        - name: Build code
+          run: mvn --batch-mode clean verify
+        - name: Inspect backend builds
+          run: |
+            echo "Java build contents"
+            ls -lah target
+            echo "Unit test reports"
+            ls -lah target/surefire-reports/
+            echo "Jacoco coverage reports"
+            ls -lah target/site/jacoco
 
