@@ -17,8 +17,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  initial-ci:
-    name: Initial CI
+  trivy-scan:
+    name: Trivy Scan
     runs-on: ubuntu-26.04
     steps:
         - name: Checkout code
@@ -33,10 +33,10 @@ jobs:
             exit-code: '1'
             scan-ref: ${{ github.workspace }}
   
-  backend-ci:
-    name: Backend CI
+  backend-build:
+    name: Backend build
     runs-on: ubuntu-26.04
-    needs: initial-ci
+    needs: trivy-scan
     defaults:
       run:
        working-directory: cwvj-3tier-mega-project/backend
@@ -64,3 +64,41 @@ jobs:
             echo "Jacoco coverage reports"
             ls -lah target/site/jacoco
 
+ frontend-build:
+    name: Backend build
+    runs-on: ubuntu-26.04
+    needs: trivy-scan
+    defaults:
+      run:
+       working-directory: cwvj-3tier-mega-project/frontend
+    steps:
+        - name: Checkout code
+          uses: actions/checkout@v7
+        - name: Setup Node
+          uses: actions/setup-node@v7
+          with:
+            node-version: 22
+            cache: npm
+            cache-dependency-path: cwvj-3tier-mega-project/frontend/package-lock.json
+        - name: Verify Node.js and npm versions
+          run: |
+            node --version
+            npm --version 
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build frontend application
+        run: npm run build
+
+      - name: Run frontend tests and generate coverage
+        run: npm run test:coverage  
+        
+      - name: Inspect frontend build and test outputs
+        run: |
+          echo "=== Frontend Build Outputs ==="
+          ls -lah dist/
+
+          echo "=== Frontend Coverage Reports ==="
+          ls -lah coverage/
+          ls -lah coverage/lcov.info
