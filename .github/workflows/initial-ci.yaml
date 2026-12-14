@@ -3,14 +3,14 @@ on:
   workflow_dispatch:
   push:
     paths:
-    - 'cwvj-3tier-mega-project/frontend/**'
-    - 'cwvj-3tier-mega-project/backend/**'
-    - '.github/workflows/**'
-    - 'kubernetes/**'
+      - 'cwvj-3tier-mega-project/frontend/**'
+      - 'cwvj-3tier-mega-project/backend/**'
+      - '.github/workflows/**'
+      - 'kubernetes/**'
     branches:
-        - feature/**
-        - bugfix/**
-        - hotfix/**
+      - feature/**
+      - bugfix/**
+      - hotfix/**
 
 concurrency:
   group: project-${{ github.ref }}
@@ -21,69 +21,75 @@ jobs:
     name: Trivy Scan
     runs-on: ubuntu-26.04
     steps:
-        - name: Checkout code
-          uses: actions/checkout@v7
-        - name: trivy scan
-          uses: aquasecurity/trivy-action@v0.36.0
-          with:
-            scan-type: 'fs'
-            severity: 'CRITICAL,HIGH,MEDIUM'
-            ignore-unfixed: true
-            format: 'table'
-            exit-code: '1'
-            scan-ref: ${{ github.workspace }}
-  
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Trivy scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          severity: 'CRITICAL,HIGH,MEDIUM'
+          ignore-unfixed: true
+          format: 'table'
+          exit-code: '1'
+          scan-ref: ${{ github.workspace }}
+
   backend-build:
     name: Backend build
     runs-on: ubuntu-26.04
     needs: trivy-scan
     defaults:
       run:
-       working-directory: cwvj-3tier-mega-project/backend
-
+        working-directory: cwvj-3tier-mega-project/backend
     steps:
-        - name: Checkout code
-          uses: actions/checkout@v7
-        - name: Set up Java
-          uses: actions/setup-java@v6
-          with:
-            distribution: temurin
-            java-version: '21'
-            cache: maven
-            cache-dependency-path: cwvj-3tier-mega-project/backend/pom.xml
-        - name: Verify Java Version
-          run: java --version
-        - name: Build code
-          run: mvn --batch-mode clean verify
-        - name: Inspect backend builds
-          run: |
-            echo "Java build contents"
-            ls -lah target
-            echo "Unit test reports"
-            ls -lah target/surefire-reports/
-            echo "Jacoco coverage reports"
-            ls -lah target/site/jacoco
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: cwvj-3tier-mega-project/backend/pom.xml
+
+      - name: Verify Java Version
+        run: java --version
+
+      - name: Build code
+        run: mvn --batch-mode clean verify
+
+      - name: Inspect backend builds
+        run: |
+          echo "Java build contents"
+          ls -lah target
+          echo "Unit test reports"
+          ls -lah target/surefire-reports/
+          echo "Jacoco coverage reports"
+          ls -lah target/site/jacoco
 
   frontend-build:
-    name: Backend build
+    name: Frontend build
     runs-on: ubuntu-26.04
     needs: trivy-scan
     defaults:
       run:
-       working-directory: cwvj-3tier-mega-project/frontend
+        working-directory: cwvj-3tier-mega-project/frontend
     steps:
-        - name: Checkout code
-          uses: actions/checkout@v7
-        - name: Setup Node
-          uses: actions/setup-node@v7
-          with:
-            node-version: 22
-            cache: npm
-            cache-dependency-path: cwvj-3tier-mega-project/frontend/package-lock.json
-        - name: Verify Node.js and npm versions
-          run: |
-            node --version
-            npm --version 
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cwvj-3tier-mega-project/frontend/package-lock.json
+
+      - name: Verify Node.js and npm versions
+        run: |
+          node --version
+          npm --version
 
       - name: Install frontend dependencies
         run: npm ci
@@ -92,7 +98,7 @@ jobs:
         run: npm run build
 
       - name: Run frontend tests and generate coverage
-        run: npm run test:coverage  
+        run: npm run test:coverage
 
       - name: Inspect frontend build and test outputs
         run: |
