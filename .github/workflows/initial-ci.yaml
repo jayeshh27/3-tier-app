@@ -64,7 +64,7 @@ jobs:
             echo "Jacoco coverage reports"
             ls -lah target/site/jacoco
 
- frontend-build:
+  frontend-build:
     name: Backend build
     runs-on: ubuntu-26.04
     needs: trivy-scan
@@ -93,7 +93,7 @@ jobs:
 
       - name: Run frontend tests and generate coverage
         run: npm run test:coverage  
-        
+
       - name: Inspect frontend build and test outputs
         run: |
           echo "=== Frontend Build Outputs ==="
