@@ -32,4 +32,25 @@ jobs:
             format: 'table'
             exit-code: '1'
             scan-ref: ${{ github.workspace }}
+  
+  backend-ci:
+    name: Backend CI
+    runs-on: ubuntu-26.04
+    needs: initial-ci
+    defaults:
+      run:
+       working-directory: cwvj-3tier-mega-project/backend
+
+    steps:
+        - name: Checkout code
+          uses: actions/checkout@v7
+        - name: Set up Java
+          uses: actions/setup-java@v6
+          with:
+            distribution: temurin
+            java-version: '21'
+            cache: maven
+            cache-dependency-path: cwvj-3tier-mega-project/backend/pom.xml
+        - name: Verify Java Version
+          run: java --version
 
