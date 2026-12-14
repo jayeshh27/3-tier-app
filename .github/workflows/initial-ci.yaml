@@ -22,6 +22,6 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
         - name: Checkout code
-          uses: actions/checkout@v3
+          uses: actions/checkout@v7
         - name: Hello message
           run: echo "Hello from Initial CI"
