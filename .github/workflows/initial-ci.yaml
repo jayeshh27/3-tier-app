@@ -23,5 +23,13 @@ jobs:
     steps:
         - name: Checkout code
           uses: actions/checkout@v7
-        - name: Hello message
-          run: echo "Hello from Initial CI"
+        - name: trivy scan
+          uses: aquasecurity/trivy-action@v0.36.0
+          with:
+            scan-type: 'fs'
+            severity: 'CRITICAL,HIGH,MEDIUM'
+            ignore-unfixed: true
+            format: 'table'
+            exit-code: '1'
+            scan-ref: ${{ github.workspace }}
+
